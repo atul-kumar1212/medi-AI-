@@ -1,0 +1,1121 @@
+{% extends 'healthcare_app/base.html' %}
+
+{% block title %}Register - MediAI Healthcare{% endblock %}
+
+{% block content %}
+<!-- Modern Gradient Background -->
+<div class="register-page-bg">
+    <div class="animated-bg"></div>
+    
+    <div class="register-container">
+        <!-- Left Section - Welcome Message -->
+        <div class="register-left">
+            <div class="welcome-content">
+                <div class="welcome-icon">🏥</div>
+                <h1 class="welcome-title">MediAI Healthcare</h1>
+                <p class="welcome-subtitle">Your AI-powered health companion</p>
+                <ul class="features-list">
+                    <li><i class="fas fa-check-circle"></i> AI Disease Prediction</li>
+                    <li><i class="fas fa-check-circle"></i> Book Appointments</li>
+                    <li><i class="fas fa-check-circle"></i> Medicine Delivery</li>
+                    <li><i class="fas fa-check-circle"></i> Health Analytics</li>
+                </ul>
+                <p class="already-member">Already have an account? <a href="{% url 'login' %}" class="login-link">Sign in</a></p>
+            </div>
+        </div>
+
+        <!-- Right Section - Registration Form -->
+        <div class="register-right">
+            <form method="POST" class="register-form" id="registerForm">
+                {% csrf_token %}
+                
+                <h2 class="form-title">Create Account</h2>
+                <p class="form-subtitle">Join millions of users for better health</p>
+
+                <!-- Error Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-dismissible fade show alert-{{ message.tags }}" role="alert">
+                            <i class="fas fa-exclamation-circle"></i> {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="fas fa-times-circle"></i> {{ form.non_field_errors }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user icon"></i> Username
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.username }}
+                        <div class="input-icon-right">
+                            <i class="fas fa-circle-check"></i>
+                        </div>
+                    </div>
+                    {% if form.username.errors %}
+                        <div class="error-message"><i class="fas fa-exclamation-triangle"></i> {{ form.username.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-envelope icon"></i> Email Address
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.email }}
+                        <div class="input-icon-right">
+                            <i class="fas fa-envelope-circle-check"></i>
+                        </div>
+                    </div>
+                    {% if form.email.errors %}
+                        <div class="error-message"><i class="fas fa-exclamation-triangle"></i> {{ form.email.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock icon"></i> Password
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.password1 }}
+                        <button type="button" class="toggle-password" onclick="togglePassword('id_password1')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar"></div>
+                    </div>
+                    {% if form.password1.errors %}
+                        <div class="error-message"><i class="fas fa-exclamation-triangle"></i> {{ form.password1.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock-open icon"></i> Confirm Password
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.password2 }}
+                        <button type="button" class="toggle-password" onclick="togglePassword('id_password2')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    {% if form.password2.errors %}
+                        <div class="error-message"><i class="fas fa-exclamation-triangle"></i> {{ form.password2.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- User Type Selection -->
+                <div class="user-type-selection">
+                    <label class="form-label">
+                        <i class="fas fa-id-badge icon"></i> I am a...
+                    </label>
+                    <div class="type-options">
+                        <label class="type-option">
+                            <input type="radio" name="user_type" value="patient" required>
+                            <span class="type-label">
+                                <i class="fas fa-user-injured"></i>
+                                <strong>Patient</strong>
+                                <small>Get health insights</small>
+                            </span>
+                        </label>
+                        <label class="type-option">
+                            <input type="radio" name="user_type" value="doctor" required>
+                            <span class="type-label">
+                                <i class="fas fa-stethoscope"></i>
+                                <strong>Doctor</strong>
+                                <small>Manage patients</small>
+                            </span>
+                        </label>
+                    </div>
+                    {% if form.user_type.errors %}
+                        <div class="error-message"><i class="fas fa-exclamation-triangle"></i> {{ form.user_type.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-register">
+                    <span>Create Account</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <!-- Terms -->
+                <p class="terms-text">
+                    By signing up, you agree to our 
+                    <a href="#" class="terms-link">Terms & Conditions</a> and 
+                    <a href="#" class="terms-link">Privacy Policy</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Styles -->
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .register-page-bg {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        overflow: hidden;
+        padding: 20px;
+    }
+
+    .animated-bg {
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        top: -100px;
+        left: -100px;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .animated-bg::after {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        bottom: -150px;
+        right: -150px;
+        animation: float 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) translateX(0px); }
+        50% { transform: translateY(30px) translateX(20px); }
+    }
+
+    .register-container {
+        display: flex;
+        width: 100%;
+        max-width: 1000px;
+        height: 700px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        animation: slideUp 0.8s ease-out;
+        z-index: 10;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .register-left {
+        flex: 1;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    .welcome-icon {
+        font-size: 70px;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .welcome-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .welcome-subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-bottom: 40px;
+    }
+
+    .features-list {
+        list-style: none;
+        padding: 0;
+        margin: 30px 0;
+        text-align: left;
+    }
+
+    .features-list li {
+        font-size: 15px;
+        margin: 12px 0;
+        opacity: 0.95;
+    }
+
+    .features-list i {
+        margin-right: 10px;
+        color: #4ade80;
+    }
+
+    .already-member {
+        margin-top: 40px;
+        font-size: 14px;
+    }
+
+    .login-link {
+        color: #fbbf24;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .login-link:hover {
+        color: #fcd34d;
+        text-decoration: underline;
+    }
+
+    .register-right {
+        flex: 1;
+        padding: 50px 40px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .register-form {
+        max-width: 100%;
+    }
+
+    .form-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 5px;
+    }
+
+    .form-subtitle {
+        color: #6b7280;
+        margin-bottom: 30px;
+        font-size: 14px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .icon {
+        margin-right: 6px;
+        color: #667eea;
+    }
+
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.3s;
+        background: #f9fafb;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .input-icon-right {
+        position: absolute;
+        right: 15px;
+        color: #10b981;
+        display: none;
+    }
+
+    input:valid ~ .input-icon-right {
+        display: block;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 15px;
+        background: none;
+        border: none;
+        color: #6b7280;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s;
+        padding: 0;
+        width: auto;
+    }
+
+    .toggle-password:hover {
+        color: #667eea;
+    }
+
+    .password-strength {
+        margin-top: 8px;
+        height: 4px;
+        background: #e5e7eb;
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .strength-bar {
+        height: 100%;
+        width: 0%;
+        background: #ef4444;
+        transition: all 0.3s;
+    }
+
+    .error-message {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+    }
+
+    .error-message i {
+        margin-right: 5px;
+    }
+
+    .user-type-selection {
+        margin-bottom: 25px;
+    }
+
+    .type-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .type-option {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .type-option input[type="radio"] {
+        display: none;
+    }
+
+    .type-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        transition: all 0.3s;
+        text-align: center;
+    }
+
+    .type-option input[type="radio"]:checked + .type-label {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .type-label i {
+        font-size: 24px;
+        color: #667eea;
+        margin-bottom: 6px;
+    }
+
+    .type-label strong {
+        font-size: 14px;
+        color: #1f2937;
+    }
+
+    .type-label small {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 4px;
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 25px;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-register:active {
+        transform: translateY(0);
+    }
+
+    .terms-text {
+        font-size: 12px;
+        color: #6b7280;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .terms-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .terms-link:hover {
+        text-decoration: underline;
+    }
+
+    .alert {
+        border: none;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #059669;
+    }
+
+    .alert-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+    }
+
+    /* Responsive Design - Tablets (768px and below) */
+    @media (max-width: 1024px) {
+        .register-container {
+            max-width: 95%;
+            height: auto;
+        }
+
+        .register-left {
+            padding: 40px 30px;
+        }
+
+        .register-right {
+            padding: 40px 30px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+        }
+
+        .form-title {
+            font-size: 24px;
+        }
+    }
+
+    /* Responsive Design - Mobile Large (768px and below) */
+    @media (max-width: 768px) {
+        .register-page-bg {
+            padding: 15px;
+            min-height: auto;
+        }
+
+        .register-container {
+            flex-direction: column;
+            height: auto;
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .register-left {
+            padding: 30px 20px;
+            display: flex;
+            min-height: auto;
+        }
+
+        .register-right {
+            padding: 30px 20px;
+            overflow-y: visible;
+        }
+
+        .welcome-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-title {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .features-list {
+            margin: 20px 0;
+            font-size: 13px;
+        }
+
+        .features-list li {
+            margin: 8px 0;
+        }
+
+        .already-member {
+            margin-top: 20px;
+            font-size: 12px;
+        }
+
+        .form-title {
+            font-size: 22px;
+            margin-bottom: 3px;
+        }
+
+        .form-subtitle {
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            padding: 11px 12px;
+            font-size: 16px;
+        }
+
+        .toggle-password {
+            right: 12px;
+            font-size: 14px;
+        }
+
+        .type-options {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .type-label {
+            padding: 14px;
+            font-size: 12px;
+        }
+
+        .type-label i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .type-label strong {
+            font-size: 13px;
+        }
+
+        .type-label small {
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .btn-register {
+            padding: 12px;
+            font-size: 14px;
+            margin-top: 20px;
+            gap: 6px;
+        }
+
+        .terms-text {
+            font-size: 11px;
+            margin-top: 15px;
+        }
+
+        .alert {
+            padding: 10px 12px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .error-message {
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .animated-bg {
+            width: 250px;
+            height: 250px;
+            top: -80px;
+            left: -80px;
+        }
+
+        .animated-bg::after {
+            width: 200px;
+            height: 200px;
+            bottom: -100px;
+            right: -100px;
+        }
+    }
+
+    /* Responsive Design - Mobile Medium (600px and below) */
+    @media (max-width: 600px) {
+        .register-page-bg {
+            padding: 10px;
+        }
+
+        .register-container {
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .register-left {
+            padding: 25px 15px;
+        }
+
+        .register-right {
+            padding: 25px 15px;
+        }
+
+        .welcome-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-title {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .welcome-subtitle {
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .features-list {
+            margin: 15px 0;
+            font-size: 12px;
+        }
+
+        .features-list li {
+            margin: 6px 0;
+        }
+
+        .already-member {
+            margin-top: 15px;
+            font-size: 11px;
+        }
+
+        .form-title {
+            font-size: 20px;
+        }
+
+        .form-subtitle {
+            font-size: 11px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .icon {
+            margin-right: 4px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            padding: 10px 11px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .input-icon-right {
+            right: 12px;
+        }
+
+        .toggle-password {
+            right: 12px;
+            font-size: 14px;
+        }
+
+        .password-strength {
+            margin-top: 6px;
+            height: 3px;
+        }
+
+        .type-options {
+            gap: 8px;
+        }
+
+        .type-label {
+            padding: 12px;
+        }
+
+        .type-label i {
+            font-size: 18px;
+        }
+
+        .type-label strong {
+            font-size: 12px;
+        }
+
+        .type-label small {
+            font-size: 10px;
+        }
+
+        .btn-register {
+            padding: 11px;
+            font-size: 13px;
+            margin-top: 18px;
+            gap: 5px;
+        }
+
+        .btn-register span {
+            font-weight: 600;
+        }
+
+        .terms-text {
+            font-size: 10px;
+            margin-top: 12px;
+        }
+
+        .alert {
+            padding: 9px 10px;
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .error-message {
+            font-size: 10px;
+        }
+
+        .animated-bg {
+            width: 200px;
+            height: 200px;
+            top: -70px;
+            left: -70px;
+        }
+
+        .animated-bg::after {
+            width: 150px;
+            height: 150px;
+            bottom: -80px;
+            right: -80px;
+        }
+    }
+
+    /* Responsive Design - Mobile Small (480px and below) */
+    @media (max-width: 480px) {
+        .register-page-bg {
+            padding: 8px;
+            min-height: 100vh;
+        }
+
+        .register-container {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+
+        .register-left {
+            padding: 20px 12px;
+        }
+
+        .register-right {
+            padding: 20px 12px;
+        }
+
+        .welcome-icon {
+            font-size: 35px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .welcome-subtitle {
+            font-size: 11px;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+
+        .features-list {
+            margin: 12px 0;
+            font-size: 11px;
+        }
+
+        .features-list li {
+            margin: 5px 0;
+        }
+
+        .already-member {
+            margin-top: 12px;
+            font-size: 10px;
+        }
+
+        .form-title {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+
+        .form-subtitle {
+            font-size: 10px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            padding: 9px 10px;
+            font-size: 15px;
+            border-radius: 7px;
+        }
+
+        .type-label {
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .type-label i {
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        .type-label strong {
+            font-size: 11px;
+        }
+
+        .type-label small {
+            font-size: 9px;
+            margin-top: 2px;
+        }
+
+        .btn-register {
+            padding: 10px;
+            font-size: 12px;
+            margin-top: 16px;
+            gap: 4px;
+        }
+
+        .terms-text {
+            font-size: 9px;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        .animated-bg {
+            width: 150px;
+            height: 150px;
+            top: -60px;
+            left: -60px;
+        }
+
+        .animated-bg::after {
+            width: 100px;
+            height: 100px;
+            bottom: -60px;
+            right: -60px;
+        }
+    }
+
+    /* Extra Small devices (360px and below) */
+    @media (max-width: 360px) {
+        .register-page-bg {
+            padding: 5px;
+        }
+
+        .register-container {
+            border-radius: 8px;
+        }
+
+        .register-left {
+            padding: 18px 10px;
+        }
+
+        .register-right {
+            padding: 18px 10px;
+        }
+
+        .welcome-icon {
+            font-size: 32px;
+            margin-bottom: 6px;
+        }
+
+        .welcome-title {
+            font-size: 17px;
+        }
+
+        .welcome-subtitle {
+            font-size: 10px;
+            margin-bottom: 10px;
+        }
+
+        .features-list {
+            font-size: 10px;
+            margin: 10px 0;
+        }
+
+        .features-list li {
+            margin: 4px 0;
+        }
+
+        .form-title {
+            font-size: 17px;
+        }
+
+        .form-subtitle {
+            font-size: 9px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 11px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            padding: 8px 9px;
+            font-size: 14px;
+        }
+
+        .btn-register {
+            padding: 9px;
+            font-size: 11px;
+            margin-top: 14px;
+        }
+
+        .terms-text {
+            font-size: 8px;
+            margin-top: 8px;
+        }
+    }
+
+    /* Scrollbar Styling */
+    .register-right::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .register-right::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .register-right::-webkit-scrollbar-thumb {
+        background: #667eea;
+        border-radius: 3px;
+    }
+
+    .register-right::-webkit-scrollbar-thumb:hover {
+        background: #764ba2;
+    }
+</style>
+
+<script>
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
+        field.setAttribute('type', type);
+    }
+
+    // Password strength indicator
+    const passwordField = document.getElementById('id_password1');
+    if (passwordField) {
+        passwordField.addEventListener('input', function() {
+            const strength = this.value.length;
+            const bar = document.querySelector('.strength-bar');
+            let width = 0;
+            let color = '#ef4444';
+
+            if (strength >= 8) {
+                width = 33.33%;
+                color = '#f59e0b';
+            }
+            if (strength >= 12) {
+                width = 66.66%;
+                color = '#f59e0b';
+            }
+            if (strength >= 16) {
+                width = 100%;
+                color = '#10b981';
+            }
+
+            bar.style.width = width + '%';
+            bar.style.background = color;
+        });
+    }
+</script>
+
+{% endblock %}

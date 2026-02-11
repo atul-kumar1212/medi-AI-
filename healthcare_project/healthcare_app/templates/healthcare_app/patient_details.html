@@ -1,0 +1,569 @@
+{% extends 'healthcare_app/base.html' %}
+
+{% block content %}
+<div class="details-wrapper">
+    <!-- Header Section -->
+    <div class="details-header">
+        <div class="header-content">
+            <div>
+                <h1 class="header-title">🔍 Patient Details</h1>
+                <p class="header-subtitle">Complete medical profile for <strong>{{ patient.username }}</strong></p>
+            </div>
+            <div class="patient-badge">
+                <div class="badge-icon">👤</div>
+                <div class="badge-info">
+                    <span class="badge-label">Patient Name</span>
+                    <span class="badge-value">{{ patient.first_name|default:patient.username }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid details-container">
+        <!-- Medical History Card -->
+        <div class="card-wrapper medical-card">
+            <div class="card-header-custom">
+                <h3>📋 Medical History</h3>
+            </div>
+            <div class="card-content">
+                <div class="info-grid">
+                    <div class="info-block">
+                        <div class="info-icon">🏥</div>
+                        <div class="info-details">
+                            <label>Medical Conditions</label>
+                            <p>{{ patient_history.medical_conditions|default:"No data available" }}</p>
+                        </div>
+                    </div>
+                    <div class="info-block">
+                        <div class="info-icon">⚠️</div>
+                        <div class="info-details">
+                            <label>Allergies</label>
+                            <p>{{ patient_history.allergies|default:"No data available" }}</p>
+                        </div>
+                    </div>
+                    <div class="info-block">
+                        <div class="info-icon">💊</div>
+                        <div class="info-details">
+                            <label>Current Medications</label>
+                            <p>{{ patient_history.medications|default:"No data available" }}</p>
+                        </div>
+                    </div>
+                    <div class="info-block">
+                        <div class="info-icon">🔪</div>
+                        <div class="info-details">
+                            <label>Surgeries</label>
+                            <p>{{ patient_history.surgeries|default:"No data available" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Card -->
+        <div class="card-wrapper reports-card">
+            <div class="card-header-custom">
+                <h3>📂 Uploaded Reports</h3>
+            </div>
+            <div class="card-content">
+                {% if reports %}
+                    <div class="reports-list">
+                        {% for report in reports %}
+                            <div class="report-item">
+                                <div class="report-info">
+                                    <div class="report-icon">📄</div>
+                                    <div class="report-details">
+                                        <h5>{{ report.report_name }}</h5>
+                                        <p class="report-date">Uploaded Report</p>
+                                    </div>
+                                </div>
+                                <a href="{{ report.report_pdf.url }}" target="_blank" class="btn-view-report">
+                                    View PDF →
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-message">
+                        <p>📭 No reports uploaded yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Prescriptions Card -->
+        <div class="card-wrapper prescriptions-card">
+            <div class="card-header-custom">
+                <h3>💊 Prescriptions</h3>
+            </div>
+            <div class="card-content">
+                {% if prescriptions %}
+                    <div class="prescriptions-list">
+                        {% for prescription in prescriptions %}
+                            <div class="prescription-item">
+                                <div class="prescription-left">
+                                    <div class="prescription-date">
+                                        <span class="date-label">Date</span>
+                                        <span class="date-value">{{ prescription.date_issued }}</span>
+                                    </div>
+                                </div>
+                                <div class="prescription-middle">
+                                    <h5>{{ prescription.diagnosis }}</h5>
+                                    <p>{{ prescription.prescribed_medicines }}</p>
+                                </div>
+                                <div class="prescription-right">
+                                    <span class="prescription-badge">Rx</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-message">
+                        <p>📭 No prescriptions found.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="action-footer">
+        <a href="{% url 'doctor_dashboard' %}" class="btn-back">
+            ← Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary: #7c8fd8;
+        --primary-dark: #6b7cc8;
+        --secondary: #b5d6e8;
+        --success: #a8d5ba;
+        --danger: #e8a5a8;
+        --warning: #f5d89f;
+        --dark: #3a4a5c;
+        --light: #f8f9fa;
+        --light-bg: #e8ecf1;
+        --border: #dce3ea;
+        --text-muted: #717b8a;
+    }
+
+    .details-wrapper {
+        background: linear-gradient(135deg, #e8ecf1 0%, #f0f4f8 50%, #e8ecf1 100%);
+        min-height: 100vh;
+        padding-bottom: 40px;
+    }
+
+    /* Header */
+    .details-header {
+        background: linear-gradient(135deg, #7c8fd8 0%, #8fa5d4 50%, #b5d6e8 100%);
+        color: white;
+        padding: 50px 20px;
+        border-radius: 0 0 30px 30px;
+        box-shadow: 0 15px 35px rgba(124, 143, 216, 0.2);
+        margin-bottom: 40px;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+        gap: 30px;
+    }
+
+    .header-title {
+        font-size: 42px;
+        font-weight: 800;
+        margin: 0 0 10px 0;
+    }
+
+    .header-subtitle {
+        font-size: 16px;
+        color: rgba(255, 255, 255, 0.95);
+        margin: 0;
+    }
+
+    .patient-badge {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 250px;
+    }
+
+    .badge-icon {
+        font-size: 32px;
+    }
+
+    .badge-label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.9;
+        margin-bottom: 5px;
+    }
+
+    .badge-value {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    /* Container */
+    .details-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    /* Card Wrapper */
+    .card-wrapper {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(124, 143, 216, 0.08);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border: 2px solid transparent;
+    }
+
+    .card-wrapper:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 50px rgba(124, 143, 216, 0.2);
+        border-color: var(--primary);
+    }
+
+    .medical-card {
+        grid-column: 1 / -1;
+    }
+
+    .reports-card {
+        grid-column: span 1;
+    }
+
+    .prescriptions-card {
+        grid-column: span 1;
+    }
+
+    /* Card Header */
+    .card-header-custom {
+        background: linear-gradient(135deg, #7c8fd8 0%, #8fa5d4 50%, #b5d6e8 100%);
+        color: white;
+        padding: 25px;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .card-header-custom h3 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Card Content */
+    .card-content {
+        padding: 30px;
+    }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .info-block {
+        display: flex;
+        gap: 15px;
+        padding: 20px;
+        background: var(--light);
+        border-radius: 15px;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+    .card-wrapper:hover .info-block {
+        background: linear-gradient(135deg, rgba(124, 143, 216, 0.05), rgba(181, 214, 232, 0.05));
+        border-color: var(--primary);
+    }
+
+    .info-icon {
+        font-size: 32px;
+        display: flex;
+        align-items: center;
+    }
+
+    .info-details {
+        flex: 1;
+    }
+
+    .info-details label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+    }
+
+    .info-details p {
+        margin: 0;
+        color: var(--dark);
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    /* Reports List */
+    .reports-list {
+        display: grid;
+        gap: 15px;
+    }
+
+    .report-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: var(--light);
+        border-radius: 15px;
+        border: 2px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+    .report-item:hover {
+        border-color: var(--primary);
+        background: linear-gradient(135deg, rgba(124, 143, 216, 0.05), rgba(181, 214, 232, 0.05));
+        transform: translateX(5px);
+    }
+
+    .report-info {
+        display: flex;
+        gap: 15px;
+        flex: 1;
+    }
+
+    .report-icon {
+        font-size: 32px;
+        display: flex;
+        align-items: center;
+    }
+
+    .report-details h5 {
+        margin: 0 0 5px 0;
+        color: var(--dark);
+        font-weight: 700;
+    }
+
+    .report-date {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .btn-view-report {
+        background: linear-gradient(135deg, #7c8fd8, #6b7cc8);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-view-report:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(124, 143, 216, 0.3);
+        color: white;
+    }
+
+    /* Prescriptions List */
+    .prescriptions-list {
+        display: grid;
+        gap: 15px;
+    }
+
+    .prescription-item {
+        display: flex;
+        gap: 20px;
+        padding: 25px;
+        background: var(--light);
+        border-radius: 15px;
+        border-left: 5px solid var(--primary);
+        transition: all 0.3s ease;
+        align-items: center;
+    }
+
+    .prescription-item:hover {
+        background: linear-gradient(135deg, rgba(124, 143, 216, 0.08), rgba(181, 214, 232, 0.08));
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(124, 143, 216, 0.15);
+    }
+
+    .prescription-left {
+        text-align: center;
+        min-width: 100px;
+    }
+
+    .prescription-date {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .date-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .date-value {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .prescription-middle {
+        flex: 1;
+    }
+
+    .prescription-middle h5 {
+        margin: 0 0 8px 0;
+        color: var(--dark);
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .prescription-middle p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .prescription-right {
+        text-align: center;
+    }
+
+    .prescription-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--success), #c8e6c9);
+        color: white;
+        padding: 12px 18px;
+        border-radius: 50%;
+        font-weight: 800;
+        font-size: 16px;
+        min-width: 50px;
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Empty Message */
+    .empty-message {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+    }
+
+    .empty-message p {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    /* Action Footer */
+    .action-footer {
+        text-align: center;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .btn-back {
+        background: linear-gradient(135deg, #7c8fd8, #6b7cc8);
+        color: white;
+        padding: 15px 40px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 16px;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(124, 143, 216, 0.3);
+        color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 28px;
+        }
+
+        .patient-badge {
+            min-width: auto;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .details-container {
+            grid-template-columns: 1fr;
+        }
+
+        .medical-card,
+        .reports-card,
+        .prescriptions-card {
+            grid-column: span 1;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .report-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .btn-view-report {
+            width: 100%;
+            text-align: center;
+        }
+
+        .prescription-item {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .prescription-left,
+        .prescription-right {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

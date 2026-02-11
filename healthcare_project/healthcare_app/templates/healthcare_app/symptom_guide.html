@@ -1,0 +1,104 @@
+{% extends 'healthcare_app/base.html' %}
+{% block title %}Symptom Guide{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center fw-bold mb-4">📋 Valid Symptoms Guide</h2>
+    <p class="text-center text-muted mb-4">Use these exact symptom names for accurate disease prediction</p>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="fw-bold">✅ Common Symptoms (A-H):</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Abdominal Pain</li>
+                                <li class="list-group-item">Abnormal Menstruation</li>
+                                <li class="list-group-item">Acidity</li>
+                                <li class="list-group-item">Anxiety</li>
+                                <li class="list-group-item">Back Pain</li>
+                                <li class="list-group-item">Belly Pain</li>
+                                <li class="list-group-item">Breathlessness</li>
+                                <li class="list-group-item">Chest Pain</li>
+                                <li class="list-group-item">Chills</li>
+                                <li class="list-group-item">Cold Hands And Feets</li>
+                                <li class="list-group-item">Constipation</li>
+                                <li class="list-group-item">Continuous Sneezing</li>
+                                <li class="list-group-item">Cough</li>
+                                <li class="list-group-item">Cramps</li>
+                                <li class="list-group-item">Dark Urine</li>
+                                <li class="list-group-item">Dehydration</li>
+                                <li class="list-group-item">Depression</li>
+                                <li class="list-group-item">Diarrhoea</li>
+                                <li class="list-group-item">Dizziness</li>
+                                <li class="list-group-item">Fatigue</li>
+                                <li class="list-group-item">Headache</li>
+                                <li class="list-group-item">High Fever</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="fw-bold">✅ More Symptoms (I-Z):</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Increased Appetite</li>
+                                <li class="list-group-item">Itching</li>
+                                <li class="list-group-item">Joint Pain</li>
+                                <li class="list-group-item">Loss Of Appetite</li>
+                                <li class="list-group-item">Loss Of Weight</li>
+                                <li class="list-group-item">Muscle Pain</li>
+                                <li class="list-group-item">Muscle Wasting</li>
+                                <li class="list-group-item">Muscle Weakness</li>
+                                <li class="list-group-item">Nausea</li>
+                                <li class="list-group-item">Neck Stiffness</li>
+                                <li class="list-group-item">Nodal Skin Eruptions</li>
+                                <li class="list-group-item">Obesity</li>
+                                <li class="list-group-item">Pain Behind The Eyes</li>
+                                <li class="list-group-item">Pain In Anal Region</li>
+                                <li class="list-group-item">Painful Walking</li>
+                                <li class="list-group-item">Palpitations</li>
+                                <li class="list-group-item">Rash</li>
+                                <li class="list-group-item">Red Sore Around Nose</li>
+                                <li class="list-group-item">Red Spots Over Body</li>
+                                <li class="list-group-item">Redness Of Eyes</li>
+                                <li class="list-group-item">Restlessness</li>
+                                <li class="list-group-item">Vomiting</li>
+                                <li class="list-group-item">Watering From Eyes</li>
+                                <li class="list-group-item">Weakness In Limbs</li>
+                                <li class="list-group-item">Weight Loss</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 alert alert-info">
+                        <h6 class="fw-bold">📝 How to Use:</h6>
+                        <ul class="mb-0">
+                            <li>Enter <strong>at least 3 symptoms</strong> from the list above</li>
+                            <li>Separate symptoms with <strong>commas</strong></li>
+                            <li>Use <strong>exact symptom names</strong> as shown (with capital letters)</li>
+                            <li><strong>Example:</strong> "High Fever, Cough, Headache"</li>
+                        </ul>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'disease_prediction' %}" class="btn btn-success btn-lg">
+                            🔍 Go to Disease Predictor
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .list-group-item {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.95rem;
+    }
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

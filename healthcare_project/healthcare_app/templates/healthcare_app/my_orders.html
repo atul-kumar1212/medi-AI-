@@ -1,0 +1,560 @@
+{% extends "healthcare_app/base.html" %}
+{% block title %}My Orders - MediAI{% endblock %}
+
+{% block content %}
+<div class="orders-wrapper">
+    <!-- Header Section -->
+    <div class="orders-header">
+        <div class="header-content">
+            <div>
+                <h1 class="header-title">📦 My Medicine Orders</h1>
+                <p class="header-subtitle">Track and manage all your medicine purchases</p>
+            </div>
+            <div class="order-stats">
+                <div class="stat-box">
+                    <span class="stat-number">{{ orders|length }}</span>
+                    <span class="stat-label">Total Orders</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid orders-container">
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
+                <button class="filter-btn" onclick="filterOrders('pending')">Pending</button>
+                <button class="filter-btn" onclick="filterOrders('confirmed')">Confirmed</button>
+                <button class="filter-btn" onclick="filterOrders('shipped')">Shipped</button>
+                <button class="filter-btn" onclick="filterOrders('delivered')">Delivered</button>
+            </div>
+        </div>
+
+        <!-- Orders Grid -->
+        <div class="orders-grid" id="order-list">
+            {% if orders %}
+                {% for order in orders %}
+                    <div class="order-card order-{{ order.status }}">
+                        <!-- Status Badge -->
+                        <div class="status-badge">
+                            {% if order.status == "pending" %}
+                                <span class="badge-pending">⏳ Pending</span>
+                            {% elif order.status == "confirmed" %}
+                                <span class="badge-confirmed">✓ Confirmed</span>
+                            {% elif order.status == "shipped" %}
+                                <span class="badge-shipped">📤 Shipped</span>
+                            {% elif order.status == "delivered" %}
+                                <span class="badge-delivered">✅ Delivered</span>
+                            {% elif order.status == "cancelled" %}
+                                <span class="badge-cancelled">✕ Cancelled</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Status Timeline -->
+                        <div class="timeline-status">
+                            <div class="timeline-step {% if order.status == 'pending' or order.status == 'confirmed' or order.status == 'shipped' or order.status == 'delivered' %}active{% endif %}">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-label">Order</div>
+                            </div>
+                            <div class="timeline-step {% if order.status == 'confirmed' or order.status == 'shipped' or order.status == 'delivered' %}active{% endif %}">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-label">Confirmed</div>
+                            </div>
+                            <div class="timeline-step {% if order.status == 'shipped' or order.status == 'delivered' %}active{% endif %}">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-label">Shipped</div>
+                            </div>
+                            <div class="timeline-step {% if order.status == 'delivered' %}active{% endif %}">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-label">Delivered</div>
+                            </div>
+                        </div>
+
+                        <!-- Order Content -->
+                        <div class="order-content">
+                            <div class="medicine-info">
+                                <div class="medicine-icon">💊</div>
+                                <div class="medicine-details">
+                                    <h5 class="medicine-name">{{ order.medicine }}</h5>
+                                    <p class="order-id-small">Order ID: #{{ order.id }}</p>
+                                </div>
+                            </div>
+
+                            <div class="order-details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Quantity</span>
+                                    <span class="detail-value">{{ order.quantity }} units</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Order Date</span>
+                                    <span class="detail-value">{{ order.order_date|date:"M d, Y" }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Total Price</span>
+                                    <span class="detail-value price">₹{{ order.total_price }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="order-action">
+                            <button class="btn-track">View Details →</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <h3>No Orders Yet</h3>
+                    <p>You haven't placed any medicine orders yet. Start shopping now!</p>
+                    <a href="/medicines/" class="btn-shop-now">🛒 Shop Medicines</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary: #7c8fd8;
+        --primary-dark: #6b7cc8;
+        --secondary: #b5d6e8;
+        --success: #a8d5ba;
+        --danger: #e8a5a8;
+        --warning: #f5d89f;
+        --dark: #3a4a5c;
+        --light: #f8f9fa;
+        --light-bg: #e8ecf1;
+        --border: #dce3ea;
+        --text-muted: #717b8a;
+    }
+
+    .orders-wrapper {
+        background: linear-gradient(135deg, #e8ecf1 0%, #f0f4f8 50%, #e8ecf1 100%);
+        min-height: 100vh;
+        padding-bottom: 40px;
+    }
+
+    /* Header */
+    .orders-header {
+        background: linear-gradient(135deg, #7c8fd8 0%, #8fa5d4 50%, #b5d6e8 100%);
+        color: white;
+        padding: 50px 20px;
+        border-radius: 0 0 30px 30px;
+        box-shadow: 0 15px 35px rgba(124, 143, 216, 0.2);
+        margin-bottom: 40px;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .header-title {
+        font-size: 42px;
+        font-weight: 800;
+        margin: 0 0 10px 0;
+    }
+
+    .header-subtitle {
+        font-size: 16px;
+        color: rgba(255, 255, 255, 0.95);
+        margin: 0;
+    }
+
+    .order-stats {
+        display: flex;
+        gap: 20px;
+    }
+
+    .stat-box {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 20px 30px;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        text-align: center;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.9;
+    }
+
+    /* Filter Section */
+    .filter-section {
+        max-width: 1200px;
+        margin: 0 auto 40px;
+        padding: 0 20px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 12px 25px;
+        border: 2px solid var(--border);
+        background: white;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--dark);
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .filter-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .filter-btn.active {
+        background: linear-gradient(135deg, #7c8fd8, #6b7cc8);
+        color: white;
+        border-color: var(--primary);
+        box-shadow: 0 8px 20px rgba(124, 143, 216, 0.3);
+    }
+
+    /* Orders Container & Grid */
+    .orders-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .orders-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+    }
+
+    /* Order Card */
+    .order-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(124, 143, 216, 0.08);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .order-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #7c8fd8, #8fa5d4);
+    }
+
+    .order-card.order-pending::before { background: linear-gradient(90deg, #f5d89f, #ffd666); }
+    .order-card.order-confirmed::before { background: linear-gradient(90deg, #7c8fd8, #8fa5d4); }
+    .order-card.order-shipped::before { background: linear-gradient(90deg, #8fa5d4, #b5d6e8); }
+    .order-card.order-delivered::before { background: linear-gradient(90deg, #a8d5ba, #c8e6c9); }
+    .order-card.order-cancelled::before { background: linear-gradient(90deg, #e8a5a8, #f5a5a5); }
+
+    .order-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 50px rgba(124, 143, 216, 0.2);
+        border-color: var(--primary);
+    }
+
+    /* Status Badge */
+    .status-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 8px 15px;
+        border-radius: 25px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-pending { background: #f5d89f; color: #6b5a1f; }
+    .badge-confirmed { background: #dfe8f5; color: #3a4a5c; }
+    .badge-shipped { background: #dde8f0; color: #3a4a5c; }
+    .badge-delivered { background: #c8e6c9; color: #2d5a42; }
+    .badge-cancelled { background: #f5a5a5; color: #8b3a3a; }
+
+    /* Timeline Status */
+    .timeline-status {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 30px 0;
+        padding: 20px 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+    }
+
+    .timeline-step::before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border);
+        margin-bottom: 8px;
+    }
+
+    .timeline-step:first-child::before { display: none; }
+
+    .timeline-step.active::before { background: var(--success); }
+
+    .timeline-dot {
+        width: 32px;
+        height: 32px;
+        background: white;
+        border: 3px solid var(--border);
+        border-radius: 50%;
+        margin: 0 auto 8px;
+        transition: all 0.3s ease;
+    }
+
+    .timeline-step.active .timeline-dot {
+        background: var(--success);
+        border-color: var(--success);
+        box-shadow: 0 0 0 3px rgba(168, 213, 186, 0.3);
+    }
+
+    .timeline-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .timeline-step.active .timeline-label { color: var(--success); }
+
+    /* Order Content */
+    .order-content {
+        margin: 20px 0;
+    }
+
+    .medicine-info {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .medicine-icon {
+        font-size: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .medicine-details {
+        flex: 1;
+    }
+
+    .medicine-name {
+        margin: 0;
+        color: var(--dark);
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .order-id-small {
+        margin: 5px 0 0 0;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    /* Order Details Grid */
+    .order-details-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .detail-item {
+        padding: 15px;
+        background: var(--light);
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+    .order-card:hover .detail-item {
+        background: linear-gradient(135deg, rgba(124, 143, 216, 0.05), rgba(181, 214, 232, 0.05));
+        border-color: var(--primary);
+    }
+
+    .detail-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .detail-value.price {
+        color: var(--success);
+        font-size: 18px;
+    }
+
+    /* Action Button */
+    .order-action {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .btn-track {
+        background: linear-gradient(135deg, #7c8fd8, #6b7cc8);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .btn-track:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(124, 143, 216, 0.3);
+    }
+
+    .btn-track:active {
+        transform: translateY(-1px);
+    }
+
+    /* Empty State */
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(124, 143, 216, 0.08);
+    }
+
+    .empty-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        color: var(--dark);
+        font-weight: 700;
+        font-size: 28px;
+        margin: 0 0 10px 0;
+    }
+
+    .empty-state p {
+        color: var(--text-muted);
+        font-size: 16px;
+        margin: 0 0 30px 0;
+    }
+
+    .btn-shop-now {
+        background: linear-gradient(135deg, #7c8fd8, #6b7cc8);
+        color: white;
+        padding: 15px 35px;
+        border-radius: 25px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+    .btn-shop-now:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(124, 143, 216, 0.3);
+        color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header-title {
+            font-size: 28px;
+        }
+
+        .order-stats {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .orders-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .order-details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-tabs {
+            justify-content: center;
+        }
+
+        .timeline-status {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<script>
+    function filterOrders(status) {
+        // Toggle active button
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Filter cards
+        const cards = document.querySelectorAll('.order-card');
+        cards.forEach(card => {
+            if (status === 'all' || card.classList.contains(`order-${status}`)) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}
